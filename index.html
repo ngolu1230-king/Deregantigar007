@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAJA GAM 007 - Premium</title>
+    <style>
+        :root { --main-pink: #ff007f; --dark-pink: #cc0066; --gold: #ffd700; --bg: #0d0006; }
+        body { background: var(--bg); color: white; font-family: 'Segoe UI', sans-serif; margin: 0; padding-bottom: 100px; overflow-x: hidden; }
+        .header { background: linear-gradient(180deg, #33001a, #000); padding: 15px; display: flex; justify-content: space-between; border-bottom: 2px solid var(--main-pink); position: sticky; top: 0; z-index: 100; }
+        .bal-box { color: var(--gold); font-weight: bold; font-size: 18px; }
+        .status-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: #1a000d; margin: 10px; border-radius: 10px; border: 1px solid var(--main-pink); }
+        .timer-left { color: var(--main-pink); font-weight: bold; font-size: 20px; border-right: 2px solid #33001a; padding-right: 15px; min-width: 60px; }
+        
+        @keyframes dragonLoop { 0% { box-shadow: 0 0 5px #00ff00; border-color: #004d00; } 50% { box-shadow: 0 0 20px #00ff00; border-color: #00ff00; } 100% { box-shadow: 0 0 5px #00ff00; border-color: #004d00; } }
+        @keyframes tigerLoop { 0% { box-shadow: 0 0 5px #ff8c00; border-color: #4d2600; } 50% { box-shadow: 0 0 20px #ff8c00; border-color: #ff8c00; } 100% { box-shadow: 0 0 5px #ff8c00; border-color: #4d2600; } }
+        
+        .dvt-board { display: flex; justify-content: space-around; margin: 20px 0; gap: 10px; padding: 0 10px; }
+        .side-box { width: 45%; height: 200px; border-radius: 20px; border: 4px solid #33001a; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 80px; cursor: pointer; background: #111; }
+        .dragon-box { animation: dragonLoop 2.5s infinite ease-in-out; } 
+        .tiger-box { animation: tigerLoop 2.5s infinite ease-in-out; }
+        .bet-lock { position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.85); display:none; border-radius:15px; line-height:200px; color:var(--main-pink); font-size:22px; text-align:center; z-index:10; font-weight: bold; }
+        
+        #result-popup { display: none; position: fixed; top: 40%; left: 50%; transform: translate(-50%, -50%); z-index: 2000; width: 280px; border-radius: 20px; text-align: center; border: 3px solid var(--main-pink); background: linear-gradient(145deg, #ff007f, #33001a); box-shadow: 0 0 30px var(--main-pink); color: white; padding: 20px; }
+        .history-title { color: var(--main-pink); font-size: 14px; margin: 15px 15px 5px 15px; border-left: 3px solid var(--main-pink); padding-left: 8px; font-weight: bold; }
+        .history-container { margin: 0 15px; background: #1a000d; border-radius: 10px; padding: 12px; overflow-x: auto; border: 1px solid #33001a; height: 50px; }
+        .history-circles { display: flex; gap: 8px; flex-direction: row-reverse; justify-content: flex-end; }
+        .dot { min-width: 30px; height: 30px; border-radius: 50%; text-align: center; line-height: 30px; font-size: 14px; font-weight: bold; }
+        .refer-box { margin: 15px; padding: 15px; background: linear-gradient(45deg, #1a000d, #33001a); border-radius: 12px; border: 1px dashed var(--main-pink); text-align: center; }
+        .copy-btn { background: var(--main-pink); color: white; border: none; padding: 8px 15px; border-radius: 5px; font-weight: bold; margin-top: 10px; cursor: pointer; }
+        .tx-card { margin: 15px; background: #111; border-radius: 10px; padding: 10px; border: 1px solid #33001a; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { color: var(--main-pink); padding: 10px; border-bottom: 1px solid #33001a; text-align: left; }
+        td { padding: 12px 10px; border-bottom: 1px solid #1a000d; }
+        .admin-reason { display: block; font-size: 10px; color: #ff9800; font-style: italic; }
+        
+        .modal { display: none; position: fixed; top:0; left:0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1000; padding-top: 20px; }
+        .modal-content { background: #1a000d; margin: auto; padding: 20px; width: 85%; border-radius: 20px; border: 1px solid var(--main-pink); text-align: center; position: relative; }
+        .close-modal { position: absolute; top: 10px; right: 15px; font-size: 24px; color: var(--main-pink); cursor: pointer; }
+        input { width: 85%; padding: 12px; border-radius: 8px; border: 1px solid var(--main-pink); background: #000; color: white; text-align: center; margin-bottom: 10px; font-size: 16px; }
+        .btn { padding: 14px; border: none; border-radius: 8px; font-weight: bold; color: white; cursor: pointer; width: 100%; text-transform: uppercase; }
+        .footer-nav { position: fixed; bottom: 0; width: 100%; background: #111; display: flex; justify-content: space-around; padding: 10px 0; border-top: 2px solid var(--main-pink); z-index: 100; }
+        .nav-item { font-size: 12px; color: #888; text-align: center; cursor: pointer; text-decoration: none; }
+        .bet-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 15px 0; }
+        .chip { background: #33001a; border: 1px solid var(--main-pink); padding: 8px; border-radius: 5px; cursor: pointer; color: white; font-weight: bold; }
+        .bet-controls { display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 15px; }
+        .control-btn { background: var(--main-pink); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 24px; cursor: pointer; }
+        .limit-text { font-size: 11px; color: var(--gold); margin-bottom: 8px; display: block; }
+    </style>
+</head>
+<body onload="checkLogin()">
+
+<div id="result-popup">
+    <h2 id="pop-title">RESULT</h2>
+    <div class="res-text" id="pop-res-name">TIGER</div>
+    <div class="amt-text" id="pop-amt-display">WIN ₹0.00</div>
+</div>
+
+<div id="auth-screen" class="modal">
+    <div class="modal-content">
+        <h2 style="color:var(--main-pink)">RAJA GAM 007</h2>
+        <p style="color:var(--gold); font-weight:bold; margin-bottom:10px;">Register bonus ₹25</p>
+        <div style="margin-bottom: 15px;">
+            <a href="https://t.me/VIPGIFTCOD110" target="_blank" style="color: var(--gold); text-decoration: none; font-size: 14px; font-weight: bold;">📢 Telegram Channel</a>
+        </div>
+        
+        <div id="reg-section">
+            <input type="number" id="reg-mobile" placeholder="Mobile Number">
+            <input type="password" id="reg-pass" placeholder="Password">
+            <input type="text" id="reg-ref" placeholder="Refer Code">
+            <button class="btn" style="background:var(--main-pink);" onclick="handleRegister()">REGISTER</button>
+            <p onclick="showAuth('login')" style="color:#888; margin-top:15px;">Login Now</p>
+        </div>
+        <div id="login-section" style="display:none;">
+            <input type="number" id="log-mobile" placeholder="Mobile Number">
+            <input type="password" id="log-pass" placeholder="Password">
+            <button class="btn" style="background:var(--main-pink);" onclick="handleLogin()">LOGIN</button>
+            <p onclick="showAuth('reg')" style="color:#888; margin-top:15px;">New User? Register</p>
+        </div>
+    </div>
+</div>
+
+<div class="header">
+    <div class="bal-box">₹<span id="u-bal">0.00</span></div>
+    <div style="color:var(--main-pink); font-weight:bold;">RAJA GAM 007</div>
+</div>
+
+<div class="status-bar">
+    <div class="timer-left" id="timer">00:00</div>
+    <div style="font-size:14px; color:#aaa;">Period: <span id="period-id">0000</span></div>
+</div>
+
+<div class="game-container">
+    <div class="dvt-board">
+        <div class="side-box dragon-box" onclick="openBet('D')">🐲<div id="lock-d" class="bet-lock">LOCKED</div></div>
+        <div class="side-box tiger-box" onclick="openBet('T')">🐯<div id="lock-t" class="bet-lock">LOCKED</div></div>
+    </div>
+
+    <div class="history-title">GAME HISTORY</div>
+    <div class="history-container"><div class="history-circles" id="history"></div></div>
+
+    <div class="refer-box">
+        <div style="font-size:12px; color:var(--gold); font-weight: bold;">Per Refer ₹65 | ₹500 Deposit First</div>
+        <div style="color:#fff; font-size: 11px; margin:5px 0;" id="my-ref-display">Code: ----</div>
+        <button class="copy-btn" onclick="copyReferLink()">COPY REFER LINK</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 15px;">
+        <button class="btn" style="background:#28a745;" onclick="openModal('dep-modal')">DEPOSIT</button>
+        <button class="btn" style="background:#dc3545;" onclick="openModal('wit-modal')">WITHDRAW</button>
+    </div>
+
+    <div class="history-title">TRANSACTION HISTORY</div>
+    <div class="tx-card">
+        <table>
+            <thead><tr><th>Type</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody id="tx-body"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="gift-modal" class="modal"><div class="modal-content"><span class="close-modal" onclick="closeModals()">&times;</span><h2 style="color:var(--gold);">🎁 GIFT CODE</h2><input type="text" id="gift-code-input" placeholder="Enter Gift Code"><button class="btn" style="background:var(--gold); color:black;" onclick="claimGift()">CLAIM NOW</button></div></div>
+
+<div id="dep-modal" class="modal"><div class="modal-content"><span class="close-modal" onclick="closeModals()">&times;</span><h3 style="color:var(--main-pink)">Add Money</h3><span class="limit-text">minimum 100 , 50k</span><input type="number" id="dep-amt-input" placeholder="Amount"><button class="btn" style="background:#28a745;" onclick="generateQR()">Generate QR</button></div></div>
+
+<div id="qr-modal" class="modal"><div class="modal-content"><span class="close-modal" onclick="closeModals()">&times;</span><h3 style="color:var(--main-pink)">Scan & Pay</h3><img id="qr-img" src="" style="width:180px; background:white; padding:5px;"><p style="font-size:12px; color:var(--gold); margin:10px 0;">QR ka screen shot mar ke GPay Pym othar apps se kar sakte hay</p><p>Pay: ₹<span id="qr-amt-display">0</span></p><input type="text" id="dep-utr" placeholder="12 Digit UTR Number"><button class="btn" style="background:#28a745;" onclick="submitDep()">Submit</button></div></div>
+
+<div id="wit-modal" class="modal"><div class="modal-content"><span class="close-modal" onclick="closeModals()">&times;</span><h3 style="color:var(--main-pink)">Withdrawal</h3><span class="limit-text">minimum 200 , 50k , 1 day 2 withdraw limit</span><input type="text" id="wit-upi" placeholder="UPI ID"><input type="number" id="wit-amt" placeholder="Amount"><button class="btn" style="background:#dc3545;" onclick="submitWit()">Withdraw</button></div></div>
+
+<div id="bet-modal" class="modal"><div class="modal-content"><span class="close-modal" onclick="closeModals()">&times;</span><h3 id="bet-side-title" style="color:var(--main-pink)">BET</h3><div class="bet-controls"><button class="control-btn" onclick="adjustBet(-5)">-</button><input type="number" id="custom-bet" value="10" style="width: 100px; margin-bottom:0;"><button class="control-btn" onclick="adjustBet(5)">+</button></div><div class="bet-chips"><div class="chip" onclick="setBet(10)">10</div><div class="chip" onclick="setBet(50)">50</div><div class="chip" onclick="setBet(100)">100</div><div class="chip" onclick="setBet(500)">500</div></div><button class="btn" style="background:var(--main-pink);" onclick="placeBet()">CONFIRM</button></div></div>
+
+<div class="footer-nav">
+    <div class="nav-item" onclick="location.reload()">🏠<br>Home</div>
+    <a href="https://t.me/VIPGIFTCOD110" class="nav-item" style="text-decoration:none;">📢<br>Telegram</a>
+    <a href="https://t.me/Raginiji" class="nav-item" style="text-decoration:none;">🎧<br>Support</a>
+    <div class="nav-item" onclick="openModal('gift-modal')">🎁<br>Gift</div>
+    <div class="nav-item" onclick="logout()">🚪<br>Logout</div>
+</div>
+
+<script>
+    let users = JSON.parse(localStorage.getItem("users")) || {};
+    let curMob = localStorage.getItem("isLoggedIn");
+    let currentBet = { side: null, amt: 0 };
+    let tempDepAmt = 0;
+
+    function checkLogin() {
+        if (curMob && users[curMob]) {
+            document.getElementById('auth-screen').style.display = "none";
+            document.getElementById('my-ref-display').innerText = "Code: " + curMob;
+            updateUI(); setInterval(runTimer, 1000); updatePeriod(); 
+        } else { document.getElementById('auth-screen').style.display = "block"; }
+    }
+    function updatePeriod() {
+        let now = new Date();
+        let period = now.getFullYear().toString() + (now.getMonth()+1).toString().padStart(2,'0') + now.getDate().toString().padStart(2,'0') + now.getHours().toString().padStart(2,'0') + now.getMinutes().toString().padStart(2,'0');
+        document.getElementById('period-id').innerText = period;
+    }
+    function runTimer() {
+        let now = new Date();
+        let timeLeft = 60 - now.getSeconds();
+        document.getElementById('timer').innerText = "00:" + (timeLeft < 10 ? "0" + timeLeft : timeLeft);
+        if(timeLeft === 60) updatePeriod();
+        
+        // UPDATED TO 15 SECONDS LOCK
+        if(timeLeft <= 15) { 
+            document.querySelectorAll('.bet-lock').forEach(l => l.style.display="block"); 
+            closeModals(); 
+        } 
+        else { 
+            document.querySelectorAll('.bet-lock').forEach(l => l.style.display="none"); 
+        }
+        
+        if(timeLeft === 1) setTimeout(generateResult, 1000);
+    }
+    function generateResult() {
+        let forced = localStorage.getItem("forcedResult");
+        let res = forced ? forced : (Math.random() > 0.5 ? 'D' : 'T');
+        if(users[curMob]) { 
+            users[curMob].game.unshift(res); 
+            if(users[curMob].game.length > 25) users[curMob].game.pop();
+            users[curMob].bet = { active: false, side: null, amount: 0 };
+            saveData();
+        }
+        let p = document.getElementById('result-popup');
+        let resName = document.getElementById('pop-res-name');
+        let amtDisp = document.getElementById('pop-amt-display');
+        resName.innerText = (res === 'D' ? "DRAGON" : "TIGER");
+        resName.style.color = (res === 'D' ? "#00ff00" : "#ff8c00");
+        p.style.display = "block";
+        if(currentBet.amt > 0) {
+            let win = currentBet.side === res;
+            if(win) { 
+                let wAmt = currentBet.amt * 1.95; 
+                users[curMob].bal += wAmt; 
+                amtDisp.innerHTML = "WIN ₹" + wAmt.toFixed(2);
+                amtDisp.style.color = "gold";
+            } else { 
+                amtDisp.innerHTML = "LOSS ₹" + currentBet.amt; 
+                amtDisp.style.color = "white";
+            }
+            currentBet = { side: null, amt: 0 };
+        } else { amtDisp.innerHTML = "WAIT FOR NEXT"; }
+        saveData(); updateUI();
+        setTimeout(() => p.style.display = "none", 3000);
+    }
+    function placeBet() {
+        let a = parseFloat(document.getElementById('custom-bet').value);
+        if(users[curMob].bal >= a && a > 0) { 
+            users[curMob].bal -= a; 
+            currentBet.amt = a; 
+            users[curMob].bet = { active: true, side: currentBet.side, amount: a };
+            saveData(); updateUI(); closeModals(); 
+        } else alert("Insufficient Balance");
+    }
+    function updateUI() {
+        if(!users[curMob]) return;
+        document.getElementById('u-bal').innerText = users[curMob].bal.toFixed(2);
+        document.getElementById('history').innerHTML = users[curMob].game.map(g => `<div class="dot" style="background:${g==='D'?'#00ff00':'#ff8c00'}">${g}</div>`).join('');
+        document.getElementById('tx-body').innerHTML = users[curMob].tx.map(t => `
+            <tr>
+                <td>${t.t==='DEP'?'Deposit':'Withdraw'}</td>
+                <td>₹${t.a}</td>
+                <td>
+                    <span style="color:${t.s==='Success'?'#28a745':'#ff4444'}">${t.s}</span>
+                    ${t.msg ? `<span class="admin-reason">${t.msg}</span>` : ''}
+                </td>
+            </tr>`).join('');
+    }
+    function generateQR() {
+        let amt = parseFloat(document.getElementById('dep-amt-input').value);
+        if(amt < 100) return alert("Min ₹100");
+        tempDepAmt = amt;
+        document.getElementById('qr-amt-display').innerText = amt;
+        let upiId = "samirteredar9842@axl";
+        let upi = `upi://pay?pa=${upiId}&am=${amt}&cu=INR`;
+        document.getElementById('qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(upi)}`;
+        closeModals(); openModal('qr-modal');
+    }
+    function submitDep() {
+        let utr = document.getElementById('dep-utr').value;
+        if(utr.length < 12) return alert("Invalid UTR");
+        users[curMob].tx.unshift({ t: "DEP", a: tempDepAmt, utr: utr, s: "Pending" });
+        saveData(); alert("Submitted!"); closeModals(); updateUI();
+    }
+    function submitWit() {
+        let a = parseFloat(document.getElementById('wit-amt').value), upi = document.getElementById('wit-upi').value;
+        if(a >= 200 && users[curMob].bal >= a) {
+            users[curMob].bal -= a;
+            users[curMob].tx.unshift({ t: "WIT", a: a, upi: upi, s: "Pending" });
+            saveData(); alert("Requested!"); closeModals(); updateUI();
+        } else alert("Error");
+    }
+    function setBet(val) { document.getElementById('custom-bet').value = val; }
+    function adjustBet(val) { let cur = parseInt(document.getElementById('custom-bet').value) || 0; if(cur + val >= 0) document.getElementById('custom-bet').value = cur + val; }
+    function openBet(s) { currentBet.side = s; document.getElementById('bet-side-title').innerText = "BET "+(s==='D'?'DRAGON':'TIGER'); openModal('bet-modal'); }
+    function handleRegister() {
+        let m = document.getElementById('reg-mobile').value, p = document.getElementById('reg-pass').value;
+        if(m.length<10 || users[m]) return alert("Error");
+        users[m] = { pass: p, bal: 25, tx: [], game: [], bet: {active: false} }; saveData(); localStorage.setItem("isLoggedIn", m); location.reload();
+    }
+    function handleLogin() {
+        let m = document.getElementById('log-mobile').value, p = document.getElementById('log-pass').value;
+        if(users[m] && users[m].pass === p) { localStorage.setItem("isLoggedIn", m); location.reload(); } else alert("Wrong!");
+    }
+    function saveData() { localStorage.setItem("users", JSON.stringify(users)); }
+    function openModal(id) { document.getElementById(id).style.display = "block"; }
+    function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display="none"); }
+    function showAuth(t) { document.getElementById('reg-section').style.display = t==='reg'?'block':'none'; document.getElementById('login-section').style.display = t==='login'?'block':'none'; }
+    function logout() { localStorage.removeItem("isLoggedIn"); location.reload(); }
+</script>
+</body>
+</html>
